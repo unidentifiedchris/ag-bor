@@ -1,0 +1,215 @@
+{
+  "$defs": {
+    "Brand": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "maxLength": 45,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "background": {
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "title": "Background",
+          "type": "string"
+        },
+        "foreground": {
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "title": "Foreground",
+          "type": "string"
+        },
+        "accent": {
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "title": "Accent",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "background",
+        "foreground",
+        "accent"
+      ],
+      "title": "Brand",
+      "type": "object"
+    },
+    "Brief": {
+      "additionalProperties": false,
+      "properties": {
+        "title_fact_id": {
+          "title": "Title Fact Id",
+          "type": "string"
+        },
+        "detail_fact_id": {
+          "title": "Detail Fact Id",
+          "type": "string"
+        },
+        "format": {
+          "enum": [
+            "4:5",
+            "1:1"
+          ],
+          "title": "Format",
+          "type": "string"
+        },
+        "template": {
+          "enum": [
+            "editorial",
+            "statement"
+          ],
+          "title": "Template",
+          "type": "string"
+        }
+      },
+      "required": [
+        "title_fact_id",
+        "detail_fact_id",
+        "format",
+        "template"
+      ],
+      "title": "Brief",
+      "type": "object"
+    },
+    "Context": {
+      "additionalProperties": false,
+      "properties": {
+        "brand": {
+          "$ref": "#/$defs/Brand"
+        },
+        "facts": {
+          "items": {
+            "$ref": "#/$defs/Fact"
+          },
+          "minItems": 1,
+          "title": "Facts",
+          "type": "array"
+        }
+      },
+      "required": [
+        "brand",
+        "facts"
+      ],
+      "title": "Context",
+      "type": "object"
+    },
+    "DraftInput": {
+      "additionalProperties": false,
+      "properties": {
+        "brief": {
+          "$ref": "#/$defs/Brief"
+        },
+        "context_pack": {
+          "$ref": "#/$defs/Context"
+        }
+      },
+      "required": [
+        "brief",
+        "context_pack"
+      ],
+      "title": "DraftInput",
+      "type": "object"
+    },
+    "Fact": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "text": {
+          "maxLength": 170,
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        },
+        "source": {
+          "minLength": 1,
+          "title": "Source",
+          "type": "string"
+        },
+        "valid_from": {
+          "format": "date-time",
+          "title": "Valid From",
+          "type": "string"
+        },
+        "valid_until": {
+          "format": "date-time",
+          "title": "Valid Until",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "text",
+        "source",
+        "valid_from",
+        "valid_until"
+      ],
+      "title": "Fact",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "contract_version": {
+      "const": "1.0",
+      "title": "Contract Version",
+      "type": "string"
+    },
+    "execution_id": {
+      "pattern": "^[A-Za-z0-9_-]{1,80}$",
+      "title": "Execution Id",
+      "type": "string"
+    },
+    "step": {
+      "minimum": 1,
+      "title": "Step",
+      "type": "integer"
+    },
+    "iteration": {
+      "minimum": 0,
+      "title": "Iteration",
+      "type": "integer"
+    },
+    "agent_id": {
+      "const": "AG-BOR",
+      "title": "Agent Id",
+      "type": "string"
+    },
+    "business_profile_id": {
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Business Profile Id",
+      "type": "string"
+    },
+    "user_request": {
+      "maxLength": 4000,
+      "minLength": 1,
+      "title": "User Request",
+      "type": "string"
+    },
+    "input": {
+      "$ref": "#/$defs/DraftInput"
+    },
+    "sent_at": {
+      "format": "date-time",
+      "title": "Sent At",
+      "type": "string"
+    }
+  },
+  "required": [
+    "contract_version",
+    "execution_id",
+    "step",
+    "iteration",
+    "agent_id",
+    "business_profile_id",
+    "user_request",
+    "input",
+    "sent_at"
+  ],
+  "title": "InvokeRequest",
+  "type": "object"
+}
