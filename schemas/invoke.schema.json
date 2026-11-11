@@ -1,5 +1,61 @@
 {
   "$defs": {
+    "ArtDirection": {
+      "additionalProperties": false,
+      "properties": {
+        "typography": {
+          "enum": [
+            "modern",
+            "editorial"
+          ],
+          "title": "Typography",
+          "type": "string"
+        },
+        "palette": {
+          "enum": [
+            "paper",
+            "ink",
+            "accent"
+          ],
+          "title": "Palette",
+          "type": "string"
+        },
+        "alignment": {
+          "enum": [
+            "left",
+            "center"
+          ],
+          "title": "Alignment",
+          "type": "string"
+        },
+        "headline_scale": {
+          "enum": [
+            "compact",
+            "bold"
+          ],
+          "title": "Headline Scale",
+          "type": "string"
+        },
+        "image_position": {
+          "enum": [
+            "center",
+            "top",
+            "bottom"
+          ],
+          "title": "Image Position",
+          "type": "string"
+        }
+      },
+      "required": [
+        "typography",
+        "palette",
+        "alignment",
+        "headline_scale",
+        "image_position"
+      ],
+      "title": "ArtDirection",
+      "type": "object"
+    },
     "Asset": {
       "additionalProperties": false,
       "properties": {
@@ -119,6 +175,7 @@
             "statement",
             "product_hero",
             "product_split",
+            "product_frame",
             "auto"
           ],
           "title": "Template",
@@ -147,6 +204,17 @@
           ],
           "default": null,
           "title": "Asset Id"
+        },
+        "art_direction": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ArtDirection"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         }
       },
       "required": [

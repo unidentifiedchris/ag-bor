@@ -13,3 +13,9 @@ No se validaron todavía: alojamiento público, descarga desde el publicador, in
 La batería se amplió con renderizados fotográficos reales y pruebas simuladas del proveedor. Las muestras RetailVenture se inspeccionaron visualmente. El selector en vivo y la elección del modelo siguen pendientes de credenciales; las imágenes sintéticas del banco se generaron una sola vez mediante la herramienta de imágenes.
 
 Resultado final de esta ampliación: 34 pruebas satisfactorias. Incluye un recorrido del endpoint automático con un doble de prueba identificado explícitamente; no se confunde con una llamada real al proveedor.
+
+## Fotografía y dirección de arte
+
+Resultado: 62 pruebas satisfactorias. Se verificaron las tres composiciones fotográficas en dos formatos y tres paletas con renderizado real; contraste y rechazo de estilos inválidos; generación y edición con respuestas simuladas; referencia obligatoria para productos reales; autenticación; reutilización de solicitudes; bloqueo de reintentos inciertos; aprobación e incorporación al banco correcto.
+
+Se inspeccionaron visualmente las tres muestras actualizadas y la lámina comparativa. No se han validado llamadas reales a los modelos, Docker, publicación en Instagram ni alojamiento externo. Persiste un aviso de deprecación del cliente HTTP utilizado por la biblioteca de pruebas, sin pruebas fallidas.

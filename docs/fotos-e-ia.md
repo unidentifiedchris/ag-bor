@@ -20,13 +20,13 @@ La API se solicita con `store=false`. Esto no equivale a una garantía general s
 
 ## Qué decide el agente
 
-Elige entre foto protagonista y composición dividida. Selecciona únicamente activos autorizados, vigentes y asociados al `product_id` solicitado. Puede conservar la foto completa o recortarla solo si el perfil lo permite. Los textos continúan tomándose literalmente de los hechos recibidos: el modelo no redacta ofertas ni cambia cifras.
+Elige entre foto protagonista, composición dividida y ficha editorial, además de paleta, tipografía, alineación, jerarquía y posición de imagen. Selecciona únicamente activos autorizados, vigentes y asociados al `product_id` solicitado. Puede conservar la foto completa o recortarla solo si el perfil lo permite. Los textos continúan tomándose literalmente de los hechos recibidos: el modelo no redacta ofertas ni cambia cifras.
 
 La selección manual sigue disponible para pruebas y control editorial. Nunca se utiliza como sustitución silenciosa cuando falla el modelo. Las muestras entregadas se hicieron de manera manual para verificar las plantillas sin fingir una ejecución real de IA.
 
 ## Acuerdo necesario con otros equipos
 
-AG-CTX entrega los metadatos de los activos y AG-EST el `product_id` del brief. Cada archivo autorizado se provisiona en el banco de AG-BOR con el nombre `{asset_id}.jpg`; esta versión no descarga URLs arbitrarias ni acepta HTML del usuario. Los datos de ejemplo no sustituyen el Perfil de Negocio oficial de la sección.
+AG-CTX entrega los metadatos de los activos y AG-EST el `product_id` del brief. Cada archivo autorizado se provisiona en el banco de AG-BOR con el nombre `{asset_id}.jpg`; esta versión no descarga URLs arbitrarias ni acepta HTML del usuario. También se pueden generar y revisar nuevas fotos mediante el flujo descrito en `flujo-creativo.md`. Los datos de ejemplo no sustituyen el Perfil de Negocio oficial de la sección.
 
 El límite es ocho activos por solicitud, cada JPEG entre 600 y 6000 píxeles por lado y hasta 8 MB. El modelo recibe las fotos en detalle bajo. La selección puede consumir hasta 35 segundos y el render hasta 45; proponer al orquestador un tiempo de espera de 90 segundos para una solicitud aislada. El servicio aún serializa las solicitudes, por lo que no ofrece ese plazo bajo carga concurrente.
 
@@ -39,3 +39,5 @@ Probados: renderizado real en las cuatro combinaciones de plantilla fotográfica
 Pendientes: selección con una cuenta y modelo reales, calidad comparada entre decisiones del modelo, alojamiento externo, integración con los equipos, Docker y publicación. No se hizo ninguna llamada de pago a la API del selector.
 
 Referencias de implementación: [salidas estructuradas](https://developers.openai.com/api/docs/guides/structured-outputs) e [imágenes y visión](https://developers.openai.com/api/docs/guides/images-vision).
+
+La generación durante la preparación del banco ya está implementada como una operación separada. Esta guía describe la reutilización del banco; para generación y aprobación consultar `flujo-creativo.md`.

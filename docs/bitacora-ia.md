@@ -15,3 +15,7 @@ Esta bitácora registra asistencia al desarrollo. No demuestra uso de IA dentro 
 - Herramienta de imágenes: se solicitaron dos fotografías de estudio de calzado genérico sin marca, una lateral y otra elevada. Son activos sintéticos de demostración, no fotos de los SKU originales. Se aceptaron tras inspección visual y se conservaron para reutilización.
 - Selector: integración de visión y salida estructurada con OpenAI; prompt versionado en el código. Pruebas con respuestas simuladas verifican límites y errores. No hay evidencia de ejecución real del selector todavía.
 - Decisión: aceptar la implementación y los ejemplos como avance local; posponer la validación de calidad de IA hasta configurar el acceso real.
+
+## Separación de fotografía y dirección de arte
+
+Solicitud del usuario: incorporar generación fotográfica y un director de arte, mejorar el aspecto de las publicaciones y conservar commits pequeños. Se implementaron dos modelos configurables, referencias para productos reales, revisión de activos y controles de diseño. Se validaron solicitudes simuladas del proveedor y renders reales de paletas, formatos y composiciones. La elección del modelo y la calidad de su respuesta en vivo siguen pendientes de credenciales. Las nuevas muestras usan decisiones manuales, no se atribuyen al director en ejecución.

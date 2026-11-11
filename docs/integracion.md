@@ -40,3 +40,9 @@ El usuario pidió posponerlo. Cuando se retome, separar los contratos y ejemplos
 - [Render: límites gratuitos](https://render.com/docs/free)
 - [Especificación A2A](https://a2a-protocol.org/latest/specification/)
 - [Playwright: capturas](https://playwright.dev/python/docs/screenshots)
+
+## Preparación del banco de fotografías
+
+Se añaden operaciones autenticadas para generar (`POST /photos/generate`), revisar (`GET /photos/{photo_id}`) y aprobar (`POST /photos/{photo_id}/approve`) una fotografía. La generación tiene un tiempo de espera de proveedor de 180 segundos; proponer 210 segundos para esa operación aislada. Mantenerla fuera del flujo habitual de publicación para reutilizar activos. El orquestador no debe reintentar automáticamente una generación en estado desconocido. Ver `flujo-creativo.md`.
+
+El resultado del director incorpora `art_direction`; el sobre de invocación conserva v1.0. Los campos adicionales y los nuevos endpoints deben acordarse con la sección antes de la integración.

@@ -1,0 +1,11 @@
+{
+  "request_id": "PHOTO-DEMO-001",
+  "business_profile_id": "BP-RETAILVENTURE-DEMO",
+  "product_id": "DEMO-CALZADO-01",
+  "subject": "Zapatilla deportiva genérica sin marca, textil crema y terracota, producto ficticio para demostración académica.",
+  "scene": "studio",
+  "purpose": "demo",
+  "reference": null,
+  "valid_from": "2026-11-11T00:00:00Z",
+  "valid_until": "2027-01-01T00:00:00Z"
+}
