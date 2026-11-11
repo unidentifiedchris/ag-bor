@@ -1,6 +1,7 @@
 from datetime import datetime
 from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
+from .art_direction import ArtDirection
 
 
 class StrictModel(BaseModel):
@@ -34,9 +35,10 @@ class Brief(StrictModel):
     title_fact_id: str
     detail_fact_id: str
     format: Literal["4:5", "1:1"]
-    template: Literal["editorial", "statement", "product_hero", "product_split", "auto"]
+    template: Literal["editorial", "statement", "product_hero", "product_split", "product_frame", "auto"]
     product_id: str | None = None
     asset_id: str | None = None
+    art_direction: ArtDirection | None = None
 
 
 class Asset(StrictModel):

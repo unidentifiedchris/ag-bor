@@ -9,6 +9,8 @@ from ag_bor.assets import eligible_assets, load_asset
 from ag_bor.models import InvokeRequest
 from ag_bor.planner import choose_layout, PlannerError
 
+DIRECTION = {'typography':'modern','palette':'paper','alignment':'left','headline_scale':'bold','image_position':'center'}
+
 ROOT = Path(__file__).parents[1]
 HEADERS = {'Authorization': 'Bearer ' + 'x' * 32}
 
@@ -58,7 +60,7 @@ def test_provider_contract(payload,monkeypatch,case):
     images=[load_asset(a,ROOT/'examples/assets') for a in assets]
     monkeypatch.setenv('OPENAI_API_KEY','test-key')
     monkeypatch.setenv('AG_BOR_OPENAI_MODEL','test-model')
-    decision={'template':'product_hero','asset_id':'UNKNOWN' if case=='unknown' else 'DEMO-SHOE-01','fit':'cover' if case=='crop' else 'contain','reason':'Producto completo y texto separado.'}
+    decision={'template':'product_hero','asset_id':'UNKNOWN' if case=='unknown' else 'DEMO-SHOE-01','fit':'cover' if case=='crop' else 'contain','reason':'Producto completo y texto separado.','art_direction':DIRECTION}
     content=[{'type':'refusal','refusal':'No'}] if case=='refusal' else [{'type':'output_text','text':'bad json' if case=='malformed' else json.dumps(decision)}]
     response={'id':'response-test','status':'incomplete' if case=='incomplete' else 'completed','output':[{'type':'message','content':content}],'usage':{'total_tokens':100}}
     class Client:
@@ -80,7 +82,7 @@ def test_provider_contract(payload,monkeypatch,case):
 def test_auto_endpoint_with_explicit_test_double(client,payload,monkeypatch):
     from ag_bor.planner import Decision
     async def fake(request,assets,images):
-        decision=Decision(template='product_split',asset_id='DEMO-SHOE-02',fit='contain',reason='Prueba simulada, no decisión de IA real')
+        decision=Decision(template='product_split',asset_id='DEMO-SHOE-02',fit='contain',reason='Prueba simulada, no decisión de IA real',art_direction=DIRECTION)
         return decision, {'provider':'test-double','decision':decision.model_dump()}
     monkeypatch.setattr('ag_bor.preparation.choose_layout',fake)
     result=client.post('/invoke',json=payload,headers=HEADERS).json()
