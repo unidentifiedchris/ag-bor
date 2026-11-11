@@ -9,6 +9,8 @@ from fastapi import Depends, FastAPI, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from fastapi.staticfiles import StaticFiles
 from .composition import ContentError, compose
+from .preparation import photo_candidates, prepare
+from .planner import PlannerError
 from .models import InvokeRequest
 from .renderer import render
 from .storage import Store
@@ -45,19 +47,28 @@ def create_app():
         key = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
         async with lock:
             cached = store.get(key)
-            if cached and cached["status"] == "completed":
+            try:
+                compose(request)
+                candidates, image_inputs = photo_candidates(request)
+            except ContentError:
+                cached = None
+                candidates, image_inputs = [], []
+            fingerprints = [i["sha256"] for i in image_inputs]
+            if cached and cached["status"] == "completed" and cached.get("asset_fingerprints", []) == fingerprints:
                 return cached
             started = datetime.now(timezone.utc).isoformat()
             result = {"contract_version": "1.0", "execution_id": request.execution_id, "agent_id": "AG-BOR", "status": "completed", "output": {}, "data_sources": [], "warnings": [], "error": None, "started_at": started}
             try:
-                composition, facts = compose(request)
+                candidates, image_inputs = photo_candidates(request)
+                composition, facts, selected_asset, selection = await prepare(request, candidates, image_inputs)
+                result["asset_fingerprints"] = [i["sha256"] for i in image_inputs]
                 name = secrets.token_hex(24) + ".jpg"
                 target = assets / name
                 await asyncio.wait_for(render(composition, target), timeout=45)
                 result["data_sources"] = [{"source": f.source, "ref": f.id} for f in facts]
                 result["output"] = {"borrador": {
-                    "concepto": request.input.brief.template,
-                    "descripcion_visual": "Composición tipográfica con identidad visual del perfil",
+                    "concepto": composition["template"],
+                    "descripcion_visual": "Composición con identidad visual del perfil",
                     "prompt_imagen": None,
                     "asset_url": f"{public_url}/assets/{name}",
                     "formato": request.input.brief.format,
@@ -66,7 +77,16 @@ def create_app():
                     "asset_sha256": hashlib.sha256(target.read_bytes()).hexdigest(),
                     "facts_used": [f.id for f in facts],
                     "render_method": "html_template",
+                    "selected_asset": selected_asset,
+                    "selection": selection,
                 }}
+                if selected_asset:
+                    result["data_sources"].append({"source": selected_asset["source"], "ref": selected_asset["id"]})
+                    result["output"]["borrador"]["alt_text"] += ". " + selected_asset["description"]
+                    if selected_asset["synthetic"]:
+                        result["warnings"].append("Imagen ilustrativa sintética; no representa un SKU real")
+            except PlannerError as error:
+                result.update(status="failed", error={"code": "LLM_ERROR", "message": str(error), "retryable": False})
             except ContentError as error:
                 result.update(status="needs_info", error={"code": "DATA_NOT_FOUND", "message": str(error), "retryable": False})
             except Exception:

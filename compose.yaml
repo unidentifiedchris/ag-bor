@@ -6,7 +6,9 @@ services:
     env_file: .env
     environment:
       AG_BOR_DATA_DIR: /data
+      AG_BOR_ASSET_DIR: /catalog
     volumes:
       - drafts:/data
+      - ./examples/assets:/catalog:ro
 volumes:
   drafts:

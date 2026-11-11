@@ -1,5 +1,65 @@
 {
   "$defs": {
+    "Asset": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z0-9_-]{1,80}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "product_id": {
+          "title": "Product Id",
+          "type": "string"
+        },
+        "description": {
+          "maxLength": 300,
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "source": {
+          "minLength": 1,
+          "title": "Source",
+          "type": "string"
+        },
+        "approved": {
+          "title": "Approved",
+          "type": "boolean"
+        },
+        "synthetic": {
+          "title": "Synthetic",
+          "type": "boolean"
+        },
+        "allow_crop": {
+          "title": "Allow Crop",
+          "type": "boolean"
+        },
+        "valid_from": {
+          "format": "date-time",
+          "title": "Valid From",
+          "type": "string"
+        },
+        "valid_until": {
+          "format": "date-time",
+          "title": "Valid Until",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "product_id",
+        "description",
+        "source",
+        "approved",
+        "synthetic",
+        "allow_crop",
+        "valid_from",
+        "valid_until"
+      ],
+      "title": "Asset",
+      "type": "object"
+    },
     "Brand": {
       "additionalProperties": false,
       "properties": {
@@ -56,10 +116,37 @@
         "template": {
           "enum": [
             "editorial",
-            "statement"
+            "statement",
+            "product_hero",
+            "product_split",
+            "auto"
           ],
           "title": "Template",
           "type": "string"
+        },
+        "product_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Product Id"
+        },
+        "asset_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Asset Id"
         }
       },
       "required": [
@@ -76,6 +163,14 @@
       "properties": {
         "brand": {
           "$ref": "#/$defs/Brand"
+        },
+        "assets": {
+          "items": {
+            "$ref": "#/$defs/Asset"
+          },
+          "maxItems": 8,
+          "title": "Assets",
+          "type": "array"
         },
         "facts": {
           "items": {

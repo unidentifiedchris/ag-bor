@@ -15,7 +15,7 @@ El sobre conserva `contract_version`, `execution_id`, `step`, `iteration`, `agen
 
 La respuesta conserva estado, salida, fuentes, advertencias, error y tiempos. Una entrada estructuralmente inválida produce HTTP 422; credenciales incorrectas producen 401 o 403. Un hecho inexistente o no vigente produce `needs_info`. Un fallo del navegador produce `failed`. Se propone el código adicional `RENDER_ERROR`, que necesita aprobación de la sección.
 
-Propuesta de tiempos: el orquestador espera hasta 60 segundos; AG-BOR limita cada render a 45 segundos. El orquestador puede reintentar dos veces ante fallas transitorias. Una corrección de contenido aumenta `iteration` y se audita de nuevo. Estas reglas son propuestas, no acuerdos ya firmados. El servicio serializa los renders para la demostración de bajo volumen; no está preparado para una cola concurrente sostenida.
+Propuesta de tiempos: el orquestador espera hasta 90 segundos para una solicitud aislada; la selección visual tiene un límite de 35 segundos y el render de 45 segundos. El orquestador puede reintentar dos veces ante fallas transitorias. Una corrección de contenido aumenta `iteration` y se audita de nuevo. Estas reglas son propuestas, no acuerdos ya firmados. El servicio serializa los renders para la demostración de bajo volumen; no está preparado para una cola concurrente sostenida.
 
 ## Dónde alojar los servicios
 

@@ -1,16 +1,16 @@
 # AG-BOR · Borrador visual
 
-Convierte hechos aprobados del Perfil de Negocio en una imagen JPEG usando dos plantillas HTML. La marca, los colores y los textos proceden de la solicitud; las plantillas no contienen datos de una industria.
+Convierte hechos aprobados del Perfil de Negocio en una imagen JPEG usando cuatro plantillas HTML. La marca, los colores y los textos proceden de la solicitud; las plantillas no contienen datos de una industria.
 
 ## Primera entrega
 
-- Composición editorial y anuncio destacado, en 1080 × 1350 o 1080 × 1080.
+- Composición editorial, anuncio destacado, foto protagonista y composición dividida, en 1080 × 1350 o 1080 × 1080.
 - Textos tomados literalmente de hechos identificados, con fuente y vigencia.
 - Rechazo de referencias inexistentes, hechos vencidos y textos demasiado largos.
 - Imágenes disponibles mediante una dirección HTTPS configurada por el operador.
 - Registro local de solicitudes y resultados; reutilización del resultado ante un reintento idéntico, aunque cambie la fecha de envío.
 
-Esta versión es la base de renderizado, no el agente académico terminado. El ajuste tipográfico es determinista. Falta incorporar y evaluar el análisis inteligente o la IA que exige el proyecto, así como acordar el contrato con la sección. No se inventan contenidos para suplir datos faltantes.
+La selección automática de plantilla y foto está implementada mediante un modelo visual y respuestas estructuradas. Se probó con respuestas simuladas del proveedor; falta la prueba real con credenciales y el acuerdo de contrato con la sección. No se inventan contenidos para suplir datos faltantes.
 
 ## Ejecutar
 
@@ -53,8 +53,12 @@ La respuesta contiene `output.borrador.asset_url`. Abrir ese enlace para ver la 
 
 ## Límites actuales
 
-Solo piezas tipográficas: aún no hay fotografías del catálogo, logotipos ni generación de imágenes. La selección de plantilla llega en el brief; no hay selección autónoma. El servicio no audita ni publica en Instagram. `prompt_imagen` es nulo porque no se utiliza un modelo de imágenes; esta convención requiere acuerdo de la sección.
+Se admiten piezas tipográficas y fotografías de un banco local autorizado. El brief puede seleccionar explícitamente una plantilla o pedir `auto`. No se generan imágenes durante la ejecución. Aún no se incorporan logotipos. El servicio no audita ni publica en Instagram. `prompt_imagen` es nulo porque no se utiliza un modelo de imágenes; esta convención requiere acuerdo de la sección.
 
 Las imágenes se sirven públicamente con nombres aleatorios para que el publicador pueda descargarlas. Utilizar exclusivamente datos sintéticos. Faltan retención automática, límites de solicitudes, autenticación entre equipos administrada y revisión de accesibilidad visual. La traza local guarda entradas y resultados, nunca el encabezado de autorización.
 
 Ver [la propuesta de integración](docs/integracion.md) y [los próximos pasos](docs/proximos-pasos.md).
+
+## Demostración con RetailVenture
+
+Ver [la guía de fotos y selección automática](docs/fotos-e-ia.md). Las muestras en `previews/retailventure-*.jpg` se renderizaron con selección manual explícita. No son evidencia de una decisión del modelo.
