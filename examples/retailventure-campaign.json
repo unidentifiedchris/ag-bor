@@ -1,0 +1,68 @@
+{
+  "contract_version": "1.0",
+  "execution_id": "EXE-CAMPAIGN-DEMO-001",
+  "step": 4,
+  "iteration": 0,
+  "agent_id": "AG-BOR",
+  "business_profile_id": "BP-RETAILVENTURE-DEMO",
+  "user_request": "Crear una pieza de demostración de calzado deportivo. Elegir la foto más clara y una composición legible, sin promociones ni precios.",
+  "input": {
+    "brief": {
+      "title_fact_id": "F1",
+      "detail_fact_id": "F2",
+      "format": "4:5",
+      "template": "product_hero",
+      "product_id": "DEMO-CALZADO-01",
+      "asset_id": "DEMO-SHOE-01"
+    },
+    "context_pack": {
+      "brand": {
+        "name": "RetailVenture",
+        "background": "#F5F0E7",
+        "foreground": "#202C29",
+        "accent": "#AD4B31"
+      },
+      "facts": [
+        {
+          "id": "F1",
+          "text": "Tu próximo paso.",
+          "source": "Propuesta editorial sintética para demostración; no es una prestación del producto",
+          "valid_from": "2026-11-11T00:00:00Z",
+          "valid_until": "2027-01-01T00:00:00Z"
+        },
+        {
+          "id": "F2",
+          "text": "Calzado deportivo · RetailVenture.",
+          "source": "Categoría Calzado_deportivo de productos.csv:PRD0215 y nombre del caso; no atribuye el SKU a la foto",
+          "valid_from": "2026-11-11T00:00:00Z",
+          "valid_until": "2027-01-01T00:00:00Z"
+        }
+      ],
+      "assets": [
+        {
+          "id": "DEMO-SHOE-01",
+          "product_id": "DEMO-CALZADO-01",
+          "description": "Imagen sintética de una zapatilla genérica terracota y crema, vista lateral sobre fondo beige. No representa un SKU real.",
+          "source": "Banco sintético creado para demostración académica",
+          "approved": true,
+          "synthetic": true,
+          "allow_crop": false,
+          "valid_from": "2026-11-11T00:00:00Z",
+          "valid_until": "2027-01-01T00:00:00Z"
+        },
+        {
+          "id": "DEMO-SHOE-02",
+          "product_id": "DEMO-CALZADO-01",
+          "description": "Imagen sintética de dos zapatillas genéricas terracota y crema, vista elevada diagonal sobre fondo beige. No representa un SKU real.",
+          "source": "Banco sintético creado para demostración académica",
+          "approved": true,
+          "synthetic": true,
+          "allow_crop": false,
+          "valid_from": "2026-11-11T00:00:00Z",
+          "valid_until": "2027-01-01T00:00:00Z"
+        }
+      ]
+    }
+  },
+  "sent_at": "2026-11-11T12:00:00Z"
+}

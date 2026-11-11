@@ -47,6 +47,9 @@ def create_app():
     async def invoke(request: InvokeRequest):
         payload = request.model_dump(mode="json")
         identity = {k: v for k, v in payload.items() if k != "sent_at"}
+        identity["pipeline_revision"] = "photo-layout-2/art-director-2"
+        if request.input.brief.template == "auto":
+            identity["director_model"] = os.environ.get("AG_BOR_OPENAI_MODEL")
         key = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
         async with lock:
             cached = store.get(key)
