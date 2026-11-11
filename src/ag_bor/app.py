@@ -14,6 +14,7 @@ from .planner import PlannerError
 from .models import InvokeRequest
 from .renderer import render
 from .storage import Store
+from .photo_routes import photo_router
 
 
 def create_app():
@@ -35,6 +36,8 @@ def create_app():
     def authenticate(credentials: HTTPAuthorizationCredentials = Depends(bearer)):
         if not secrets.compare_digest(credentials.credentials, api_key):
             raise HTTPException(401, "Credencial inválida")
+
+    app.include_router(photo_router(authenticate, store))
 
     @app.get("/health")
     def health():
