@@ -64,3 +64,31 @@ def test_provider_generation(request_data,monkeypatch,valid):
     if valid: assert asyncio.run(generate_photo(PhotoRequest.model_validate(request_data)))[0]==jpeg()
     else:
         with pytest.raises(PhotoError): asyncio.run(generate_photo(PhotoRequest.model_validate(request_data)))
+
+def test_approval_promotes_only_matching_profile(client,request_data,monkeypatch,tmp_path):
+    bank=tmp_path/'bank';bank.mkdir();monkeypatch.setenv('AG_BOR_ASSET_DIR',str(bank))
+    async def fake(request): return jpeg(),{'model':'test'}
+    monkeypatch.setattr('ag_bor.photo_routes.generate_photo',fake)
+    response=client.post('/photos/generate',json=request_data,headers=HEADERS).json()
+    url=response['review_url']+'/approve'
+    assert client.post(url,json={'reviewer':'Equipo','business_profile_id':'OTHER'},headers=HEADERS).status_code==409
+    approval=client.post(url,json={'reviewer':'Equipo','business_profile_id':'DEMO'},headers=HEADERS)
+    assert approval.status_code==200
+    assert approval.json()['asset']['approved'] is True
+    assert (bank/(response['photo_id']+'.jpg')).read_bytes()==jpeg()
+
+def test_provider_reference_uses_edit(request_data,monkeypatch,tmp_path):
+    monkeypatch.setenv('OPENAI_API_KEY','test');monkeypatch.setenv('AG_BOR_IMAGE_MODEL','test');monkeypatch.setenv('AG_BOR_ASSET_DIR',str(tmp_path))
+    (tmp_path/'REF.jpg').write_bytes(jpeg())
+    request_data['purpose']='real_product'
+    request_data['reference']={'id':'REF','product_id':'SHOE','description':'Referencia autorizada','source':'test','approved':True,'synthetic':False,'allow_crop':False,'valid_from':'2026-01-01T00:00:00Z','valid_until':'2030-01-01T00:00:00Z'}
+    class Client:
+        def __init__(self,**kwargs): pass
+        async def __aenter__(self): return self
+        async def __aexit__(self,*args): return None
+        async def post(self,url,headers,data,files):
+            assert url.endswith('/images/edits')
+            assert files['image'][1]==jpeg()
+            return SimpleNamespace(raise_for_status=lambda:None,json=lambda:{'data':[{'b64_json':base64.b64encode(jpeg()).decode()}]})
+    monkeypatch.setattr('ag_bor.photography.httpx.AsyncClient',Client)
+    assert asyncio.run(generate_photo(PhotoRequest.model_validate(request_data)))[1]['reference_sha256']

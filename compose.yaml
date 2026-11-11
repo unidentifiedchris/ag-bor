@@ -9,6 +9,6 @@ services:
       AG_BOR_ASSET_DIR: /catalog
     volumes:
       - drafts:/data
-      - ./examples/assets:/catalog:ro
+      - ./examples/assets:/catalog
 volumes:
   drafts:
