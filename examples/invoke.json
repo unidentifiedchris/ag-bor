@@ -1,0 +1,42 @@
+{
+  "contract_version": "1.0",
+  "execution_id": "EXE-DEMO-001",
+  "step": 4,
+  "iteration": 0,
+  "agent_id": "AG-BOR",
+  "business_profile_id": "BP-DEMO",
+  "user_request": "Crear una pieza con la colección disponible",
+  "input": {
+    "brief": {
+      "title_fact_id": "F1",
+      "detail_fact_id": "F2",
+      "format": "4:5",
+      "template": "editorial"
+    },
+    "context_pack": {
+      "brand": {
+        "name": "ESTUDIO NORTE",
+        "background": "#F4EFE5",
+        "foreground": "#193A32",
+        "accent": "#B6492C"
+      },
+      "facts": [
+        {
+          "id": "F1",
+          "text": "Objetos para habitar lo cotidiano.",
+          "source": "perfil.catalogo",
+          "valid_from": "2026-01-01T00:00:00Z",
+          "valid_until": "2030-01-01T00:00:00Z"
+        },
+        {
+          "id": "F2",
+          "text": "Colección de cerámica disponible en nuestro catálogo.",
+          "source": "perfil.catalogo",
+          "valid_from": "2026-01-01T00:00:00Z",
+          "valid_until": "2030-01-01T00:00:00Z"
+        }
+      ]
+    }
+  },
+  "sent_at": "2026-11-11T12:00:00Z"
+}
