@@ -14,6 +14,7 @@ async def render(composition, destination):
             page = await browser.new_page(viewport={"width": 1080, "height": composition["height"]}, device_scale_factor=1, java_script_enabled=False)
             await page.route("**/*", lambda route: route.abort())
             await page.set_content(html, wait_until="load")
+            await page.locator("img").evaluate_all("images => Promise.all(images.map(i => i.decode()))")
             overflow = await page.locator("[data-fit]").evaluate_all("elements => elements.some(e => e.scrollHeight > e.clientHeight || e.scrollWidth > e.clientWidth)")
             if overflow:
                 raise ValueError("El contenido no cabe en la composición")

@@ -34,17 +34,40 @@ class Brief(StrictModel):
     title_fact_id: str
     detail_fact_id: str
     format: Literal["4:5", "1:1"]
-    template: Literal["editorial", "statement"]
+    template: Literal["editorial", "statement", "product_hero", "product_split", "auto"]
+    product_id: str | None = None
+    asset_id: str | None = None
+
+
+class Asset(StrictModel):
+    id: str = Field(pattern=r"^[A-Za-z0-9_-]{1,80}$")
+    product_id: str
+    description: str = Field(min_length=1, max_length=300)
+    source: str = Field(min_length=1)
+    approved: bool
+    synthetic: bool
+    allow_crop: bool
+    valid_from: datetime
+    valid_until: datetime
+
+    @model_validator(mode="after")
+    def validate_dates(self):
+        if not self.valid_from.tzinfo or not self.valid_until.tzinfo or self.valid_until <= self.valid_from:
+            raise ValueError("Vigencia del activo inválida")
+        return self
 
 
 class Context(StrictModel):
     brand: Brand
+    assets: list[Asset] = Field(default_factory=list, max_length=8)
     facts: list[Fact] = Field(min_length=1)
 
     @model_validator(mode="after")
     def unique_facts(self):
         if len({f.id for f in self.facts}) != len(self.facts):
             raise ValueError("Los identificadores de hechos deben ser únicos")
+        if len({a.id for a in self.assets}) != len(self.assets):
+            raise ValueError("Los activos deben tener identificadores únicos")
         return self
 
 
