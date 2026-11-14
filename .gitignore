@@ -5,3 +5,6 @@ __pycache__/
 *.egg-info/
 runtime/
 examples/assets/GEN-*.jpg
+.DS_Store
+previews/
+*.log
