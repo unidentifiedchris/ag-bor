@@ -2,7 +2,15 @@
 
 Genera borradores para Instagram a partir del perfil de un negocio: fotografías, dirección de arte con IA y composición en HTML/CSS exportada a JPEG.
 
-## Ejecutar
+## Integración con AG-ORQ
+
+El [servicio de Cloudflare](https://ag-bor.identified-chris.workers.dev/health) recibe el paso 4 en la URL privada registrada por el orquestador. Esa URL incluye una clave y debe mantenerse fuera de Git. También admite `POST /invoke` con la clave de orquestación como Bearer.
+
+Usar [el ejemplo de n8n](examples/orq.json). AG-CTX entrega marca, hechos vigentes y fotos autorizadas. AG-EST indica los dos identificadores de hechos, formato y plantilla. Con `template: auto`, Workers AI elige por descripción y considera los hallazgos de auditoría. El banco publicado incluye dos fotos sintéticas de calzado del perfil de demostración. Para otros perfiles se requieren activos provisionados o una pieza tipográfica.
+
+n8n recibe `completed` y `output.borrador`. El formato plano de los especialistas recibe `ok` y `data.borrador`. El enlace JPEG se puede descargar sin credenciales. Para probar ambos contratos, definir AG_BOR_URL con la URL privada y ejecutar `node worker/check.mjs --ai`.
+
+## Ejecutar la versión Python
 
 1. Copiar `.env.example` a `.env`.
 2. Configurar una clave del servicio de al menos 32 caracteres y su dirección HTTPS pública. Para usar IA, añadir la clave de OpenAI y los modelos de dirección de arte y fotografía.
@@ -34,4 +42,4 @@ playwright install chromium
 pytest
 ```
 
-Las pruebas incluyen renderizado real y respuestas simuladas de los proveedores. La integración en vivo con los modelos y el despliegue aún están pendientes de validación. No incluir credenciales en Git.
+Las pruebas incluyen renderizado real y respuestas simuladas de los proveedores. La generación fotográfica y el análisis visual de OpenAI pertenecen a la versión Python y requieren validación en vivo. No incluir credenciales en Git.
