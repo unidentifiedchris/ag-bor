@@ -21,3 +21,13 @@ class Store:
     def save(self, key, request, response):
         with self.connect() as db:
             db.execute("INSERT INTO runs (request_hash, request, response) VALUES (?, ?, ?)", (key, json.dumps(request), json.dumps(response)))
+
+    def traces(self, execution_id):
+        with self.connect() as db:
+            rows = db.execute("""
+                SELECT request, response FROM runs
+                WHERE json_extract(request, '$.execution_id') IS NOT NULL
+                AND (? IS NULL OR json_extract(request, '$.execution_id') = ?)
+                ORDER BY id DESC LIMIT 100
+            """, (execution_id, execution_id)).fetchall()
+        return [{"request": json.loads(req), "response": json.loads(res)} for req, res in rows]

@@ -12,6 +12,7 @@ from .composition import ContentError, compose
 from .preparation import photo_candidates, prepare
 from .planner import PlannerError
 from .models import InvokeRequest
+from .orchestrator import FlatRequest, WorkflowRequest, normalize, encode
 from .renderer import render
 from .storage import Store
 from .photo_routes import photo_router
@@ -43,10 +44,45 @@ def create_app():
     def health():
         return {"status": "ok", "agent_id": "AG-BOR", "contract_version": "1.0"}
 
+    async def dispatch(message):
+        if isinstance(message, InvokeRequest):
+            return await process(message)
+        try:
+            request = normalize(message)
+            result = await asyncio.wait_for(process(request), timeout=26)
+        except (ValueError, asyncio.TimeoutError) as exc:
+            timeout = isinstance(exc, asyncio.TimeoutError)
+            reason = "AG-BOR excedió 26 segundos" if timeout else str(exc)
+            result = dict(status="failed", execution_id=message.execution_id, agent_id="AG-BOR",
+                          error=dict(code="TIMEOUT" if timeout else "INVALID_INPUT",
+                                     message=reason, retryable=timeout))
+            store.save("error:" + message.execution_id, message.model_dump(mode="json"), result)
+        return encode(message, result)
+
     @app.post("/invoke", dependencies=[Depends(authenticate)])
-    async def invoke(request: InvokeRequest):
+    async def invoke(request: WorkflowRequest | FlatRequest | InvokeRequest):
+        return await dispatch(request)
+
+    token = os.environ.get("AG_BOR_ORQ_TOKEN")
+    if token:
+        if len(token) < 32 or token == api_key:
+            raise ValueError("Usar una clave de orquestación independiente de 32 caracteres o más")
+
+        @app.post("/orq/{secret}/invoke", include_in_schema=False)
+        async def invoke_orq(secret: str, request: WorkflowRequest | FlatRequest):
+            if not secrets.compare_digest(secret, token):
+                raise HTTPException(404)
+            return await dispatch(request)
+
+    @app.get("/traces", dependencies=[Depends(authenticate)])
+    @app.get("/traces/{execution_id}", dependencies=[Depends(authenticate)])
+    def traces(execution_id: str | None = None):
+        return store.traces(execution_id)
+
+    async def process(request: InvokeRequest):
         payload = request.model_dump(mode="json")
         identity = {k: v for k, v in payload.items() if k != "sent_at"}
+        identity["base_url"] = public_url
         identity["pipeline_revision"] = "photo-layout-2/art-director-2"
         if request.input.brief.template == "auto":
             identity["director_model"] = os.environ.get("AG_BOR_OPENAI_MODEL")
