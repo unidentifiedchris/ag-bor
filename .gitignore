@@ -8,3 +8,7 @@ examples/assets/GEN-*.jpg
 .DS_Store
 previews/
 *.log
+
+node_modules/
+.wrangler/
+.dev.vars

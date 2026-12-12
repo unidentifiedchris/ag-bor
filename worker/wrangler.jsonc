@@ -1,0 +1,14 @@
+{
+  "name": "ag-bor",
+  "main": "index.js",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "ai": {"binding":"AI"},
+  "browser": {"binding":"BROWSER"},
+  "durable_objects":{"bindings":[{"name":"DRAFTS","class_name":"Drafts"}]},
+  "migrations":[{"tag":"v1","new_sqlite_classes":["Drafts"]}],
+  "rules":[{"type":"Data","globs":["**/*.jpg"],"fallthrough":true}],
+  "base_dir":".."
+}
