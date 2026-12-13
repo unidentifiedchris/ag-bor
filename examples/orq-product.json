@@ -1,0 +1,63 @@
+{
+  "contract_version": "1.0",
+  "execution_id": "EXE-RETAIL-CAFE-001",
+  "step": 4,
+  "iteration": 1,
+  "agent_id": "AG-BOR",
+  "business_profile_id": "BP-RETAILVENTURE-DEMO",
+  "user_request": "Crear una publicación para presentar el café en grano.",
+  "sent_at": "2026-11-11T12:00:00Z",
+  "input": {
+    "parsed_request": {
+      "producto_o_categoria": "Café en grano"
+    },
+    "contexto_previo": {
+      "AG-CTX": {
+        "context_pack": {
+          "brand": {
+            "name": "RetailVenture",
+            "background": "#F5F0E7",
+            "foreground": "#202C29",
+            "accent": "#AD4B31"
+          },
+          "facts": [
+            {
+              "id": "F1",
+              "text": "Café en grano",
+              "source": "Catálogo sintético de demostración de RetailVenture",
+              "valid_from": "2026-11-11T00:00:00Z",
+              "valid_until": "2027-01-01T00:00:00Z"
+            },
+            {
+              "id": "F2",
+              "text": "Una pausa con aroma a café.",
+              "source": "Texto editorial de demostración de RetailVenture",
+              "valid_from": "2026-11-11T00:00:00Z",
+              "valid_until": "2027-01-01T00:00:00Z"
+            },
+            {
+              "id": "F3",
+              "text": "Café tostado en grano en bolsa de papel kraft sin marca con granos visibles junto al empaque.",
+              "source": "Catálogo sintético de demostración de RetailVenture",
+              "valid_from": "2026-11-11T00:00:00Z",
+              "valid_until": "2027-01-01T00:00:00Z"
+            }
+          ],
+          "assets": []
+        }
+      },
+      "AG-EST": {
+        "brief": {
+          "title_fact_id": "F1",
+          "detail_fact_id": "F2",
+          "format": "4:5",
+          "template": "auto",
+          "product_id": "DEMO-CAFE-01",
+          "asset_id": null,
+          "product_fact_id": "F3"
+        }
+      }
+    },
+    "correction_payload": null
+  }
+}
