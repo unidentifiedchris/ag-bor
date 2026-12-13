@@ -5,7 +5,7 @@
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": true,
   "preview_urls": false,
-  "ai": {"binding":"AI"},
+  "ai": {"binding":"AI","remote":true},
   "browser": {"binding":"BROWSER"},
   "durable_objects":{"bindings":[{"name":"DRAFTS","class_name":"Drafts"}]},
   "migrations":[{"tag":"v1","new_sqlite_classes":["Drafts"]}],
