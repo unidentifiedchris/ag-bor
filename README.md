@@ -6,9 +6,39 @@ Genera borradores para Instagram a partir del perfil de un negocio: fotografías
 
 El [servicio de Cloudflare](https://ag-bor.identified-chris.workers.dev/health) recibe el paso 4 en la URL privada registrada por el orquestador. Esa URL incluye una clave y debe mantenerse fuera de Git. También admite `POST /invoke` con la clave de orquestación como Bearer.
 
-Usar [el ejemplo de n8n](examples/orq.json). AG-CTX entrega marca, hechos vigentes y fotos autorizadas. AG-EST indica los dos identificadores de hechos, formato y plantilla. Con `template: auto`, Workers AI elige por descripción y considera los hallazgos de auditoría. El banco publicado incluye dos fotos sintéticas de calzado del perfil de demostración. Para productos sin foto, el agente puede preparar una ilustración bajo demanda.
+Usa [el JSON de la pistola de silicón](examples/orq-glue-gun.json) como ejemplo completo del paso 4. n8n arma el sobre a partir de las salidas de los agentes previos.
+
+| Campo | Quién lo aporta y qué contiene |
+|---|---|
+| Sobre | AG-ORQ envía `contract_version: "1.0"`, `agent_id: "AG-BOR"`, `step: 4`, `execution_id`, `business_profile_id`, `iteration`, `user_request` y `sent_at` en ISO 8601. |
+| `input.parsed_request` | AG-ORQ incluye la solicitud interpretada. El identificador del perfil, si se incluye aquí, debe coincidir con el del sobre. |
+| `input.contexto_previo["AG-CTX"].context_pack` | AG-CTX incluye `brand` con `name`, `background`, `foreground` y `accent`. Los tres colores son hexadecimales. Cada hecho en `facts` tiene `id`, `text`, `source`, `valid_from` y `valid_until`. Si no hay foto, envía `assets: []`. |
+| `input.contexto_previo["AG-EST"].brief` | AG-EST elige `title_fact_id` y `detail_fact_id` de `facts`, más `format` de `1:1` o `4:5`. Para generar una ilustración nueva, envía `template: "auto"`, `product_id` y `product_fact_id` vinculado a la descripción física vigente del producto. |
+| `input.correction_payload` | AG-ORQ envía `null` al iniciar y los hallazgos de AG-AUD cuando solicita una corrección. La corrección incrementa `iteration`. |
+
+Para reintentar la misma solicitud, conserva `execution_id` e `iteration`. Para una ejecución independiente, usa otro `execution_id`. Mantén el límite de n8n en 30 segundos y revisa `error.message` si la respuesta es `failed`.
 
 n8n recibe `completed` y `output.borrador`. El formato plano de los especialistas recibe `ok` y `data.borrador`. El enlace JPEG se puede descargar sin credenciales. Para probar ambos contratos, definir AG_BOR_URL con la URL privada y ejecutar `node worker/check.mjs --ai`.
+
+## Probar el Worker localmente
+
+Desde la raíz del repositorio, instala las dependencias, inicia sesión en Cloudflare y arranca el servidor.
+
+```sh
+npm ci --prefix worker
+npx wrangler@4 login
+npx wrangler@4 dev --config worker/wrangler.jsonc --var ORQ_TOKEN:local-test
+```
+
+En otra terminal, desde la misma carpeta, llama al endpoint.
+
+```sh
+curl --json @examples/orq-glue-gun.json \
+  -H 'Authorization: Bearer local-test' \
+  http://localhost:8787/invoke
+```
+
+Busca `status: "completed"` y abre `output.borrador.asset_url`. Para un producto recién generado, `output.borrador.selection.asset_id` empieza por `FLUX-`. La URL de la imagen es local y está disponible mientras el servidor esté activo. Si n8n se ejecuta en otro equipo o en la nube, usa el endpoint alojado. Wrangler ejecuta el Worker, el navegador y el almacenamiento en tu equipo. La inferencia llama a Workers AI y consume cuota de tu cuenta de Cloudflare.
 
 ## Ejecutar la versión Python
 

@@ -1,0 +1,63 @@
+{
+  "contract_version": "1.0",
+  "execution_id": "EXE-DEMO-SILICON-001",
+  "step": 4,
+  "iteration": 1,
+  "agent_id": "AG-BOR",
+  "business_profile_id": "BP-RETAILVENTURE-DEMO",
+  "user_request": "Presenta una pistola de silicón caliente en un taller de manualidades.",
+  "sent_at": "2026-11-11T12:00:00Z",
+  "input": {
+    "parsed_request": {
+      "producto_o_categoria": "Pistola de silicón caliente"
+    },
+    "contexto_previo": {
+      "AG-CTX": {
+        "context_pack": {
+          "brand": {
+            "name": "RetailVenture",
+            "background": "#F5F0E7",
+            "foreground": "#202C29",
+            "accent": "#AD4B31"
+          },
+          "facts": [
+            {
+              "id": "F1",
+              "text": "Pistola de silicón caliente",
+              "source": "Catálogo sintético de demostración de RetailVenture",
+              "valid_from": "2026-01-01T00:00:00Z",
+              "valid_until": "2030-01-01T00:00:00Z"
+            },
+            {
+              "id": "F2",
+              "text": "Dale forma a tu próxima idea.",
+              "source": "Texto editorial de demostración de RetailVenture",
+              "valid_from": "2026-01-01T00:00:00Z",
+              "valid_until": "2030-01-01T00:00:00Z"
+            },
+            {
+              "id": "F3",
+              "text": "Pistola de silicón caliente con cuerpo azul mate, gatillo naranja, boquilla metálica corta y barra de silicón translúcida.",
+              "source": "Catálogo sintético de demostración de RetailVenture",
+              "valid_from": "2026-01-01T00:00:00Z",
+              "valid_until": "2030-01-01T00:00:00Z"
+            }
+          ],
+          "assets": []
+        }
+      },
+      "AG-EST": {
+        "brief": {
+          "title_fact_id": "F1",
+          "detail_fact_id": "F2",
+          "format": "4:5",
+          "template": "auto",
+          "product_id": "DEMO-PISTOLA-SILICON-01",
+          "asset_id": null,
+          "product_fact_id": "F3"
+        }
+      }
+    },
+    "correction_payload": null
+  }
+}
