@@ -43,3 +43,7 @@ pytest
 ```
 
 Las pruebas incluyen renderizado real y respuestas simuladas de los proveedores. La generación fotográfica y el análisis visual de OpenAI pertenecen a la versión Python y requieren validación en vivo. No incluir credenciales en Git.
+
+## Campaña de demostración
+
+Envía [el ejemplo de campaña](examples/orq-campaign.json) para que AG-BOR elija entre acción urbana, detalle editorial y escena cotidiana. Las fotos sintéticas provienen de FLUX.2 Klein 4B y se reutilizan en cada renderizado. Si quieres una escena concreta, indica `template: campaign` y su `asset_id` en el brief. AG-CTX debe incluir el activo vigente, aprobado y autorizado para recorte. El JPEG muestra el titular y la marca. El texto secundario queda en `output.borrador.detalle_editorial` para AG-COP.

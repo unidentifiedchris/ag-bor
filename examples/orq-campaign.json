@@ -1,0 +1,89 @@
+{
+  "contract_version": "1.0",
+  "execution_id": "EXE-RETAIL-MANUAL-001",
+  "step": 4,
+  "iteration": 1,
+  "agent_id": "AG-BOR",
+  "business_profile_id": "BP-RETAILVENTURE-DEMO",
+  "user_request": "Crear una publicación editorial con una escena urbana en movimiento.",
+  "sent_at": "2026-11-11T12:00:00Z",
+  "input": {
+    "parsed_request": {
+      "producto_o_categoria": "Calzado deportivo"
+    },
+    "contexto_previo": {
+      "AG-CTX": {
+        "context_pack": {
+          "brand": {
+            "name": "RetailVenture",
+            "background": "#F5F0E7",
+            "foreground": "#202C29",
+            "accent": "#AD4B31"
+          },
+          "facts": [
+            {
+              "id": "F1",
+              "text": "La ciudad se mueve.",
+              "source": "Titular editorial de la campaña de demostración de RetailVenture",
+              "valid_from": "2026-11-11T00:00:00Z",
+              "valid_until": "2027-01-01T00:00:00Z"
+            },
+            {
+              "id": "F2",
+              "text": "Una mirada al catálogo de RetailVenture.",
+              "source": "Texto editorial sintético autorizado para esta demostración",
+              "valid_from": "2026-11-11T00:00:00Z",
+              "valid_until": "2027-01-01T00:00:00Z"
+            }
+          ],
+          "assets": [
+            {
+              "id": "DEMO-SHOE-URBANA",
+              "product_id": "DEMO-CALZADO-01",
+              "description": "Plano bajo de una persona caminando con las zapatillas en un cruce urbano. Luz lateral y sombras oscuras.",
+              "source": "Demostración sintética de RetailVenture con Workers AI FLUX.2 Klein 4B",
+              "approved": true,
+              "synthetic": true,
+              "allow_crop": true,
+              "valid_from": "2026-11-11T00:00:00Z",
+              "valid_until": "2027-01-01T00:00:00Z"
+            },
+            {
+              "id": "DEMO-SHOE-DETALLE",
+              "product_id": "DEMO-CALZADO-01",
+              "description": "Primer plano de la malla, cordones y paneles terracota de la zapatilla sobre piedra oscura.",
+              "source": "Demostración sintética de RetailVenture con Workers AI FLUX.2 Klein 4B",
+              "approved": true,
+              "synthetic": true,
+              "allow_crop": true,
+              "valid_from": "2026-11-11T00:00:00Z",
+              "valid_until": "2027-01-01T00:00:00Z"
+            },
+            {
+              "id": "DEMO-SHOE-COTIDIANA",
+              "product_id": "DEMO-CALZADO-01",
+              "description": "Par de zapatillas junto a un bolso en una entrada con luz cálida sobre el piso de madera.",
+              "source": "Demostración sintética de RetailVenture con Workers AI FLUX.2 Klein 4B",
+              "approved": true,
+              "synthetic": true,
+              "allow_crop": true,
+              "valid_from": "2026-11-11T00:00:00Z",
+              "valid_until": "2027-01-01T00:00:00Z"
+            }
+          ]
+        }
+      },
+      "AG-EST": {
+        "brief": {
+          "title_fact_id": "F1",
+          "detail_fact_id": "F2",
+          "format": "4:5",
+          "template": "auto",
+          "product_id": "DEMO-CALZADO-01",
+          "asset_id": null
+        }
+      }
+    },
+    "correction_payload": null
+  }
+}
