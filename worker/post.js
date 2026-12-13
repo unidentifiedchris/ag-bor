@@ -1,4 +1,5 @@
 import puppeteer from '@cloudflare/puppeteer'
+import { generatePhoto, productEvidence } from './generate-photo.js'
 import { assetBank } from './catalog.js'
 import { campaignHtml, escape } from './campaign.js'
 
@@ -36,7 +37,7 @@ async function direct(env,brief,photos,text,correction,request) {
   return {template: choice.template, asset_id: choice.asset_id, palette: d.palette, type: d.type, reason: d.reason, model}
 }
 
-export async function build(body,env) {
+export async function build(body,env,storage) {
   const input=body.input ?? body
   const previous=input.contexto_previo
   const ctx=unpack(previous,'AG-CTX','context_pack')
@@ -47,7 +48,7 @@ export async function build(body,env) {
   if(!brand?.name || ![brand.foreground,brand.background,brand.accent].every(c=>/^#[0-9a-f]{6}$/i.test(c))) throw Error('AG-CTX debe entregar brand con nombre y tres colores hexadecimales')
   if(!['1:1','4:5'].includes(brief.format)) throw Error('AG-EST debe indicar format 1:1 o 4:5')
   const facts=[brief.title_fact_id,brief.detail_fact_id].map(id=>{
-    const matches=ctx.facts?.filter(f=>id && f.id===id && f.source && f.text && active(f))
+    const matches=ctx.facts?.filter(f=>id && f.id===id && typeof f.source==='string' && f.source && typeof f.text==='string' && f.text && active(f))
     if(matches?.length!==1) throw Error('Se requieren title_fact_id y detail_fact_id vinculados a facts vigentes de AG-CTX')
     return matches[0]
   })
@@ -57,8 +58,20 @@ export async function build(body,env) {
   const photos=(ctx.assets??[]).filter(a=>a.approved===true && a.product_id===brief.product_id && active(a) && bank?.has(a.id))
     .map(asset => ({...asset, composition: bank.get(asset.id).composition}))
     .filter(asset => !asset.composition || (asset.allow_crop === true && asset.synthetic === true))
-  if(brief.product_id && !photos.length) throw Error('Falta una foto autorizada en el banco de este perfil')
   if(fix && !fix.brief && brief.template!=='auto') throw Error('Enviar brief corregido o usar auto')
+  let generated
+  if (brief.product_id && !photos.length) {
+    if (brief.template !== 'auto' || brief.asset_id)
+      throw Error('Falta la foto solicitada. Usa template auto para crear una ilustración del producto')
+    const validFacts = ctx.facts.filter(f => f?.id && typeof f.source === 'string' && f.source &&
+      typeof f.text === 'string' && f.text.trim() && active(f))
+    const productFact = productEvidence(brief, validFacts, facts, input.parsed_request)
+    if (!productFact)
+      throw Error('AG-EST debe indicar product_fact_id de un hecho vigente de AG-CTX que describa el producto')
+    generated = await generatePhoto(env, storage, body.business_profile_id, brief.product_id, productFact, brief.format, fix)
+    photos.push(generated)
+    if (!facts.some(f => f.id === productFact.id)) facts.push(productFact)
+  }
   const decision=brief.template==='auto'?await direct(env,brief,photos,text,fix,body.user_request ?? input.parsed_request):
     {template:brief.template,asset_id:brief.asset_id,palette:'paper',type:'modern',mode:'manual'}
   const photo=photos.find(a=>a.id===decision.asset_id)
@@ -72,7 +85,7 @@ export async function build(body,env) {
   if(photo) sources.push({source:photo.source,ref:photo.id})
   const image=await render(env,brand,decision,text,photo,brief.format,bank)
   const draft={concepto:decision.template,descripcion_visual:photo?.description??'Composición tipográfica',
-    prompt_imagen:null,formato:brief.format,alt_text:[...(campaign ? [text[0]] : text),photo?.description].filter(Boolean).join('. '),
+    prompt_imagen:generated?.prompt ?? null,formato:brief.format,alt_text:[...(campaign ? [text[0]] : text),photo?.description].filter(Boolean).join('. '),
     texto_en_imagen:campaign ? [text[0]] : text, ...(campaign ? {detalle_editorial:text[1]} : {}),facts_used:facts.map(f=>f.id),synthetic:Boolean(photo),selection:decision}
   return {draft,image,sources,decision,until:Math.min(...[...facts,...(photo?[photo]:[])].map(f=>Date.parse(f.valid_until)))}
 }
@@ -81,7 +94,7 @@ async function render(env,brand,d,[title,detail],photo,format,bank) {
   const height=format==='4:5'?1350:1080
   const bg={paper:brand.background,ink:brand.foreground,accent:brand.accent}[d.palette]
   const fg=d.palette==='paper'?brand.foreground:brand.background
-  const dataUrl = photo ? 'data:image/jpeg;base64,' + Buffer.from(bank.get(photo.id).bytes).toString('base64') : ''
+  const dataUrl = photo ? (photo.dataUrl ?? 'data:image/jpeg;base64,' + Buffer.from(bank.get(photo.id).bytes).toString('base64')) : ''
   const img=photo?'<img src="'+dataUrl+'">':''
   const html=d.template === 'campaign' ? campaignHtml({brand,title,dataUrl,composition:d.composition}) : `<!doctype html><meta charset="utf-8"><style>
   *{box-sizing:border-box}body{margin:0;padding:54px;height:100vh;background:${bg};color:${fg};display:flex;flex-direction:column;gap:30px;font:32px Arial}

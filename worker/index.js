@@ -22,7 +22,7 @@ export class Drafts extends DurableObject {
     const cached = await db.get('draft:' + id)
     if (cached && Date.now() < cached.until) return cached.response
     const started_at = new Date().toISOString()
-    const {draft, image, sources, until, decision} = await build(body, this.env)
+    const {draft, image, sources, until, decision} = await build(body, this.env, db)
     const filename = crypto.randomUUID() + '.jpg'
     draft.asset_url = origin + '/assets/' + filename
     draft.asset_sha256 = await hash(image)
