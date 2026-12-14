@@ -81,3 +81,5 @@ Envía [el ejemplo de campaña](examples/orq-campaign.json) para que AG-BOR elij
 Para un producto sin foto, usa `template: auto` y envía `product_id` y `product_fact_id` en el brief. Este último identifica un hecho vigente de AG-CTX que describe físicamente el producto. También se admite el producto o categoría de la solicitud cuando coincide con el contenido de uno de los hechos del post. Consulta [el ejemplo con café](examples/orq-product.json).
 
 FLUX genera una ilustración identificada como sintética y el agente la reutiliza para el mismo producto y dirección visual mientras el hecho esté vigente. Si el perfil no describe el producto o falla la generación, AG-BOR devuelve un error. AG-AUD conserva la revisión antes de publicación.
+
+AG-BOR también acepta el contexto nativo de AG-CTX con `empresa.name`, `identidad_visual.palette` (texto, acento y fondo, en ese orden) y `facts[].fact_id`. Una fecha de fin sin hora incluye ese día UTC. Si un hecho no declara inicio, se comprueba su vencimiento sin asignarle una fecha inicial. Para el texto comercial se requiere una fecha de fin válida.

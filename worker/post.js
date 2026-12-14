@@ -1,10 +1,10 @@
 import puppeteer from '@cloudflare/puppeteer'
 import { generatePhoto, productEvidence } from './generate-photo.js'
 import { assetBank } from './catalog.js'
+import { active, normalizeContext, displayTitle } from './context.js'
 import { campaignHtml, escape } from './campaign.js'
 
 const model = '@cf/meta/llama-3.1-8b-instruct-fast'
-const active = f => Date.parse(f.valid_from)<=Date.now() && Date.now()<Date.parse(f.valid_until)
 
 function unpack(previous,key,field) {
   const value=previous?.[key]
@@ -40,19 +40,18 @@ async function direct(env,brief,photos,text,correction,request) {
 export async function build(body,env,storage) {
   const input=body.input ?? body
   const previous=input.contexto_previo
-  const ctx=unpack(previous,'AG-CTX','context_pack')
+  const ctx=normalizeContext(unpack(previous,'AG-CTX','context_pack'))
   const fix=input.correction_payload
   const brief=fix?.brief ?? unpack(previous,'AG-EST','brief')
   if(input.parsed_request?.business_profile_id && input.parsed_request.business_profile_id!==body.business_profile_id) throw Error('Perfil incorrecto')
   const brand=ctx.brand
-  if(!brand?.name || ![brand.foreground,brand.background,brand.accent].every(c=>/^#[0-9a-f]{6}$/i.test(c))) throw Error('AG-CTX debe entregar brand con nombre y tres colores hexadecimales')
   if(!['1:1','4:5'].includes(brief.format)) throw Error('AG-EST debe indicar format 1:1 o 4:5')
   const facts=[brief.title_fact_id,brief.detail_fact_id].map(id=>{
     const matches=ctx.facts?.filter(f=>id && f.id===id && typeof f.source==='string' && f.source && typeof f.text==='string' && f.text && active(f))
     if(matches?.length!==1) throw Error('Se requieren title_fact_id y detail_fact_id vinculados a facts vigentes de AG-CTX')
     return matches[0]
   })
-  const text=facts.map(f=>f.text)
+  const text=[displayTitle(ctx,facts[0]), facts[1].text]
   if(text[0].length>100 || text[1].length>170) throw Error('Texto demasiado largo')
   const bank=assetBank(body.business_profile_id,brief.product_id)
   const photos=(ctx.assets??[]).filter(a=>a.approved===true && a.product_id===brief.product_id && active(a) && bank?.has(a.id))
@@ -81,12 +80,12 @@ export async function build(body,env,storage) {
   const campaign = decision.template === 'campaign'
   if (campaign && !photo?.composition) throw Error('La plantilla de campaña exige una foto de campaña autorizada')
   if (campaign) decision.composition = photo.composition
-  const sources=facts.map(f=>({source:f.source,ref:f.id}))
+  const sources=[...new Map(facts.map(f=>[f.id,{source:f.source,ref:f.id}])).values()]
   if(photo) sources.push({source:photo.source,ref:photo.id})
   const image=await render(env,brand,decision,text,photo,brief.format,bank)
   const draft={concepto:decision.template,descripcion_visual:photo?.description??'Composición tipográfica',
     prompt_imagen:generated?.prompt ?? null,formato:brief.format,alt_text:[...(campaign ? [text[0]] : text),photo?.description].filter(Boolean).join('. '),
-    texto_en_imagen:campaign ? [text[0]] : text, ...(campaign ? {detalle_editorial:text[1]} : {}),facts_used:facts.map(f=>f.id),synthetic:Boolean(photo),selection:decision}
+    texto_en_imagen:campaign ? [text[0]] : text, ...(campaign ? {detalle_editorial:text[1]} : {}),facts_used:[...new Set(facts.map(f=>f.id))],synthetic:Boolean(photo),selection:decision}
   return {draft,image,sources,decision,until:Math.min(...[...facts,...(photo?[photo]:[])].map(f=>Date.parse(f.valid_until)))}
 }
 
