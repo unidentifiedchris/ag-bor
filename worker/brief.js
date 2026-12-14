@@ -26,6 +26,10 @@ export function normalizeBrief(brief, context) {
     title_fact_id: facts[0].id,
     detail_fact_id: (facts[1] ?? facts[0]).id,
   }
+  if (items.length === 0) {
+    const themeFact = facts.find(fact => fact.source.startsWith('promotions:')) ?? facts[0]
+    normalized.theme_fact_id = themeFact.id
+  }
   if (items.length === 1) {
     const productFact = facts.find(fact => fact.source === 'catalog_items:' + items[0])
     if (!productFact) throw Error('El ítem elegido requiere un hecho vigente de catálogo en fact_ids')

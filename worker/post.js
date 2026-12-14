@@ -1,5 +1,5 @@
 import puppeteer from '@cloudflare/puppeteer'
-import { generatePhoto, productEvidence } from './generate-photo.js'
+import { generatePhoto, generateThemePhoto, productEvidence } from './generate-photo.js'
 import { assetBank } from './catalog.js'
 import { normalizeBrief } from './brief.js'
 import { active, normalizeContext, displayTitle } from './context.js'
@@ -72,6 +72,12 @@ export async function build(body,env,storage) {
     generated = await generatePhoto(env, storage, body.business_profile_id, brief.product_id, productFact, brief.format, fix)
     photos.push(generated)
     if (!facts.some(f => f.id === productFact.id)) facts.push(productFact)
+  }
+  if (brief.theme_fact_id) {
+    const themeFact = ctx.facts.find(fact => fact.id === brief.theme_fact_id)
+    generated = await generateThemePhoto(env, storage, body.business_profile_id, themeFact, brief.format, fix)
+    photos.push(generated)
+    if (!facts.some(fact => fact.id === themeFact.id)) facts.push(themeFact)
   }
   const decision=brief.template==='auto'?await direct(env,brief,photos,text,fix,body.user_request ?? input.parsed_request):
     {template:brief.template,asset_id:brief.asset_id,palette:'paper',type:'modern',mode:'manual'}
