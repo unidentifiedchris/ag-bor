@@ -50,9 +50,14 @@ export default {
     if (path === '/health' && req.method === 'GET')
       return json({agent_id:'AG-BOR',status:env.ORQ_TOKEN?'ok':'unconfigured',step:4},{status:env.ORQ_TOKEN?200:503})
     const db = env.DRAFTS.getByName('ag-bor')
-    if (req.method === 'GET' && /^\/assets\/[a-f0-9-]{36}\.jpg$/.test(path)) {
+    if (['GET', 'HEAD'].includes(req.method) && /^\/assets\/[a-f0-9-]{36}\.jpg$/.test(path)) {
       const bytes = await db.image(path.slice(8))
-      return bytes ? new Response(bytes,{headers:{'Content-Type':'image/jpeg','Cache-Control':'private, max-age=300'}}) : new Response(null,{status:404})
+      if (!bytes) return new Response(null, {status: 404})
+      return new Response(req.method === 'HEAD' ? null : bytes, {headers: {
+        'Content-Type': 'image/jpeg',
+        'Content-Length': String(bytes.byteLength),
+        'Cache-Control': 'private, max-age=300',
+      }})
     }
     if (env.ADMIN_TOKEN && req.headers.get('Authorization') === 'Bearer '+env.ADMIN_TOKEN && /^\/traces\/[\w-]{1,80}$/.test(path))
       return json(await db.traces(path.slice(8)))
