@@ -83,3 +83,5 @@ Para un producto sin foto, usa `template: auto` y envía `product_id` y `product
 FLUX genera una ilustración identificada como sintética y el agente la reutiliza para el mismo producto y dirección visual mientras el hecho esté vigente. Si el perfil no describe el producto o falla la generación, AG-BOR devuelve un error. AG-AUD conserva la revisión antes de publicación.
 
 AG-BOR también acepta el contexto nativo de AG-CTX con `empresa.name`, `identidad_visual.palette` (texto, acento y fondo, en ese orden) y `facts[].fact_id`. Una fecha de fin sin hora incluye ese día UTC. Si un hecho no declara inicio, se comprueba su vencimiento sin asignarle una fecha inicial. Para el texto comercial se requiere una fecha de fin válida.
+
+El brief nativo de AG-EST con `formato: "imagen_unica"` genera una pieza vertical `4:5`. Sus `fact_ids` se resuelven contra los hechos vigentes de AG-CTX. Una promoción sin un producto seleccionado se presenta como pieza tipográfica. Para elegir un producto, envía un solo `item_id` en `item_ids` y cita su hecho de catálogo en `fact_ids`.

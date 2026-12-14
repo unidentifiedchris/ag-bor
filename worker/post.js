@@ -1,6 +1,7 @@
 import puppeteer from '@cloudflare/puppeteer'
 import { generatePhoto, productEvidence } from './generate-photo.js'
 import { assetBank } from './catalog.js'
+import { normalizeBrief } from './brief.js'
 import { active, normalizeContext, displayTitle } from './context.js'
 import { campaignHtml, escape } from './campaign.js'
 
@@ -42,7 +43,8 @@ export async function build(body,env,storage) {
   const previous=input.contexto_previo
   const ctx=normalizeContext(unpack(previous,'AG-CTX','context_pack'))
   const fix=input.correction_payload
-  const brief=fix?.brief ?? unpack(previous,'AG-EST','brief')
+  const rawBrief = fix?.brief ?? (previous?.['AG-EST'] ? unpack(previous, 'AG-EST', 'brief') : input.brief)
+  const brief = normalizeBrief(rawBrief, ctx)
   if(input.parsed_request?.business_profile_id && input.parsed_request.business_profile_id!==body.business_profile_id) throw Error('Perfil incorrecto')
   const brand=ctx.brand
   if(!['1:1','4:5'].includes(brief.format)) throw Error('AG-EST debe indicar format 1:1 o 4:5')
